@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Material Balance Solver</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/cytoscape.min.js"></script>
+  <script src="vendor/dagre.min.js"></script>
+  <script src="vendor/cytoscape-dagre.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Material Balance Solver</h1>
+      <p>Degree-of-freedom analysis and steady-state balances, solved as linear algebra.</p>
+    </div>
+    <div class="actions">
+      <select id="example-select" aria-label="Load an example"><option value="">Load an example…</option></select>
+      <label class="button secondary" for="excel-input">Open Excel…</label>
+      <input id="excel-input" type="file" accept=".xlsx" hidden>
+      <button id="template-btn" class="secondary" type="button">Blank Excel template</button>
+      <button id="export-btn" class="secondary" type="button">Save as Excel</button>
+      <button id="solve-btn" type="button" disabled>Solve</button>
+    </div>
+  </header>
+
+  <div id="status" class="status">Starting…</div>
+
+  <main>
+    <section class="editor" aria-label="Process definition">
+      <details open>
+        <summary>Process</summary>
+        <div class="row">
+          <label>Name <input id="proc-name" type="text"></label>
+          <label>Flow unit <input id="proc-unit" type="text" size="8"></label>
+        </div>
+        <label>Species <span class="hint">(comma-separated)</span>
+          <input id="species-input" type="text" placeholder="e.g. Benzene, Toluene"></label>
+      </details>
+      <details open>
+        <summary>Units <span class="count" id="units-count"></span></summary>
+        <table id="units-table"></table>
+        <button class="add" data-add="unit" type="button">+ Unit</button>
+      </details>
+      <details open>
+        <summary>Streams <span class="count" id="streams-count"></span></summary>
+        <p class="hint">Leave "From" or "To" as <em>outside</em> for feeds and products. Species blank = all.</p>
+        <table id="streams-table"></table>
+        <button class="add" data-add="stream" type="button">+ Stream</button>
+      </details>
+      <details>
+        <summary>Reactions <span class="count" id="reactions-count"></span></summary>
+        <p class="hint">Stoichiometry like <code>A:-1, B:2</code> (negative = consumed).</p>
+        <table id="reactions-table"></table>
+        <button class="add" data-add="reaction" type="button">+ Reaction</button>
+      </details>
+      <details open>
+        <summary>Specifications <span class="count" id="specs-count"></span></summary>
+        <table id="specs-table"></table>
+        <button class="add" data-add="spec" type="button">+ Specification</button>
+      </details>
+    </section>
+
+    <section class="output">
+      <div class="card">
+        <div class="card-head">
+          <h2>Flowchart</h2>
+          <div class="segmented" role="group" aria-label="Layout mode">
+            <button id="mode-auto" class="on" type="button">Auto layout</button>
+            <button id="mode-manual" type="button">Manual (drag units)</button>
+          </div>
+        </div>
+        <div id="flowchart"></div>
+        <p class="hint">Auto arranges the units left to right. Manual lets you drag them; positions are kept.</p>
+      </div>
+
+      <div class="card" id="results">
+        <h2>Results</h2>
+        <div id="result-message" class="message">Load an example or build a process, then press Solve.</div>
+        <div id="result-body" hidden>
+          <h3>Degree-of-freedom analysis</h3>
+          <table id="dof-table" class="data"></table>
+          <h3>Solving order</h3>
+          <ol id="order-list"></ol>
+          <div id="streams-result">
+            <h3>Streams</h3>
+            <div class="scroll"><table id="stream-table" class="data"></table></div>
+            <div id="extras"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Unknowns are component flows and reaction extents, so most balances and specs are linear:
+    <em>A</em>x = b, solved with NumPy (Newton's method when a split fraction is unknown).
+    <a href="https://github.com/umarrawther/material-balance-solver">Source on GitHub</a>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
