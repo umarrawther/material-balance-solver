@@ -6,7 +6,7 @@
 // (after Solve) the results are all drawn from it. Keeping a single source of
 // truth is what stops the tables and the diagram from disagreeing.
 
-import { makeBackend } from "./backend.js";
+import { makeBackend } from "./backend.js?v=2";
 
 const UNIT_KINDS = ["mixer", "splitter", "separator", "reactor", "general"];
 const SPEC_FIELDS = {          // which inputs each kind of specification needs
