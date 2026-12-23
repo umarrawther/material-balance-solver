@@ -13,7 +13,7 @@ A web app for steady-state material balances. You describe a process (units, str
 - **Flowchart:** units and streams drawn automatically left to right, or dragged into place by hand (manual mode keeps your layout).
 - **Degree-of-freedom table:** for every unit and the overall process boundary, using the matrix rank so redundant equations aren't counted twice.
 - **Solving order:** the hand-calculation strategy. Start with a subsystem at DOF 0, treat what it gives as known, and repeat. When a recycle loop means no unit can be solved alone, it says so.
-- **Solves everything:** non-reactive and reactive (extent of reaction), multiple units, recycle and purge, including a purge whose split fraction isn't given.
+- **Solves everything:** non-reactive and reactive (extent of reaction), multiple units, recycle and purge (including a purge whose split fraction isn't given), and combustion with molecular or atomic balances. Checked against 35 CHE 100 problems.
 - **Clear diagnostics:** underspecified ("1 more piece of information needed; streams D and W can't be determined"), redundant, or contradictory specifications.
 - **Excel in and out:** define a process in an Excel template, or save the current one as a workbook.
 
@@ -102,7 +102,8 @@ python -m playwright install chromium
 python -m pytest
 ```
 
-35 tests, run on every push by GitHub Actions:
+72 tests, run on every push by GitHub Actions:
+- **CHE 100 problems (37 tests):** problems from the CHE 100 practice set, from single units through recycle, purge and combustion, including the course's lecture examples (sugar manufacture, vitamin recycle, liquid methanol burner, fuel by wt% with sulphur) and Quiz 9. The solver gets only what each problem states and must match the answer key. Two tests check the subtle cases: a stoichiometric recycle loop where the H₂ balance is dependent (reported as underspecified until the H₂:CO ratio is stated), and a problem whose given ratios agree only to rounding (reported as contradictory).
 - **Solver:** problems worked out by hand first (distillation, mixer + separator, reactor with recycle, recycle with purge and an unknown split fraction, combustion with excess air), plus underspecified, redundant and contradictory cases.
 - **Excel:** every example round-trips through a workbook with the same answer; mistakes in a workbook give clear messages; the check and DOF formulas are written.
 - **Web page:** a real browser (Playwright) loads examples, solves, edits values, drags units in manual mode, opens an Excel file and downloads the template.
