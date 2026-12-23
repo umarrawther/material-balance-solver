@@ -31,7 +31,9 @@ class PyodideBackend {
     await loadScript(PYODIDE_URL + "pyodide.js");
     this.py = await loadPyodide({ indexURL: PYODIDE_URL });
     onStatus("Loading NumPy and openpyxl…");
-    await this.py.loadPackage(["numpy", "openpyxl"]);
+    // NumPy ships with Pyodide; openpyxl is pure Python and comes from PyPI via micropip.
+    await this.py.loadPackage(["numpy", "micropip"]);
+    await this.py.runPythonAsync("import micropip\nawait micropip.install('openpyxl')");
     onStatus("Loading the solver…");
     this.py.FS.mkdirTree("/home/pyodide/mbsolver");
     for (const name of PY_FILES) {
